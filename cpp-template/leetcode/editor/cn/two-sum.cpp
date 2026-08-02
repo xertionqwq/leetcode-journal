@@ -5,9 +5,8 @@
  * [1] 两数之和
  */
 
-#include <iostream>
-#include <vector>
-#include <string>
+#include <bits/stdc++.h>
+
 #include "../common/ListNode.cpp"
 #include "../common/TreeNode.cpp"
 
@@ -17,7 +16,16 @@ using namespace std;
 class Solution {
 public:
     vector<int> twoSum(vector<int>& nums, int target) {
-        
+        unordered_map<int, int> mp;
+        for (int i = 0; i < (int)nums.size(); i++) {
+            int left = target - nums[i];
+            if (mp.count(left)) {
+                return {mp[left], i};
+            } else {
+                mp[nums[i]] = i;
+            }
+        }
+        return {-1, -1};
     }
 };
 // @lc code=end
