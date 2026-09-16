@@ -22,16 +22,16 @@ public:
             if (nums[m] == target) {
                 return m; 
             }
-            if (nums[m] >= nums[l]) { // 中点在断崖左侧
+            if (nums[m] >= nums[0]) { // 中点在断崖左侧
                 // target 位于递增序列内
-                if (target < nums[m] && target >= nums[l]) {
+                if (target < nums[m] && target >= nums[0]) {
                     r = m;
                 } else {
                     l = m + 1;
                 }
             } else { // 中点在断崖右侧
                 // target 位于递增序列内
-                if (target > nums[m] && target <= nums[r-1]) {
+                if (target > nums[m] && target <= nums[nums.size()-1]) {
                     l = m + 1;
                 } else {
                     r = m;
