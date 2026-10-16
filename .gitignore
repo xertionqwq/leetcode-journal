@@ -4,6 +4,7 @@
 .lcpr_data
 *.md
 !README.md
+!AGENTS.md
 !cpp-template/doc/*.md
 *.json
 build
