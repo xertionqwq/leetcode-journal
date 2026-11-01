@@ -16,30 +16,31 @@ class Solution {
 public:
     string longestPalindrome(string s) {
         int n = s.length();
-        // 记录最长回文子串
-        int start = 0, len = 1;
-        // 定义 dp 为区间 i,j 部分是否为子串
-        vector<vector<char>> dp(n, vector<char>(n, 0));
-        // base case
-        for (int i = 0; i < n; i++)
-            dp[i][i] = 1;
-        
-        // 以长度为单位
-        for (int L = 2; L <= n; L++) {
-            for (int i = 0; i + L - 1 < n; i++) { // 起点
-                int j = i + L - 1;
-                if (s[i] == s[j]) { // 两端相同
-                    // 状态转移, 由于 L 递增, 后面的边界合法
-                    dp[i][j] = L == 2 ? 1 : dp[i + 1][j - 1];
-                }
-                if (dp[i][j]) { // 由于 L 递增, 直接更新全局最大结果即可
-                    start = i;
-                    len = L;
-                }
+
+        // 从中心扩散验证回文串, 返回最长回文子串的起始和长度
+        auto isPal = [&](int i, int j, int &start, int &len) -> void {
+            while (i >= 0 && j < n && s[i] == s[j]) {
+                i--, j++;
             }
+            start = i + 1;
+            len = j - i + 1 - 2; // 注意 i/j 是非法两端, 需要多减 2
+        };
+
+        string res = "";
+        for (int i = 0; i < n; i++) {
+            int start = i, len = 0;
+            isPal(i, i, start, len);
+            // 更新最长回文子串
+            if ((int)res.length() < len)
+                res = s.substr(start, len);
+            
+            start = i, len = 0;
+            isPal(i, i + 1, start, len);
+            if ((int)res.length() < len)
+                res = s.substr(start, len);
         }
 
-        return s.substr(start, len);
+        return res;
     }
 };
 // @lc code=end
