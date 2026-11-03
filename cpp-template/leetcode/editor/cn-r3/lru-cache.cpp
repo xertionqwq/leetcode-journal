@@ -13,88 +13,98 @@ using namespace std;
 
 // @lc code=start
 class LRUCache {
-    struct node {
+    struct Node {
         int key;
         int val;
-        node *pre;
-        node *nxt;
-        node(int key, int val) : key(key), val(val), pre(nullptr), nxt(nullptr) {}
+        Node *prev, *next; // 前后驱
+        Node (int k, int v) : key(k), val(v), prev(nullptr), next(nullptr) {}
     };
 
 public:
-    LRUCache(int capacity) {
-        size = 0;
-        cap = capacity;
-        dummy = new node(-1, -1);
-        dummy->nxt = dummy;
-        dummy->pre = dummy;
+    LRUCache(int capacity) : sz_(0), cap_(capacity) {
+        head = new Node(-1, -1);
+        head->next = head;
+        head->prev = head;
     }
     ~LRUCache() {
-        for (node *cur = dummy->nxt; cur != dummy; ) {
-            node *nx = cur->nxt;
-            delete cur;
-            cur = nx;
-        }
-        delete dummy;
+        destory(head->next);
+        delete head;
     }
+
 
     int get(int key) {
-        if (!map.count(key))
+        auto it = mp.find(key);
+        if (it == mp.end()) { // 找不到
             return -1;
-        node *temp = map[key];
-        // 刷热度
-        remove(temp);
-        addToHead(temp);
-        return temp->val; // 返回结果
+        } else { // 找得到, 刷热度并返回
+            Node *node = it->second;
+            fresh(node);
+            return node->val;
+        }
     }
-    
-    void put(int key, int value) {
-        if (map.count(key)) { // 有, 则更新刷热度
-            node *temp = map[key];
-            temp->val = value;
-            // 刷热度
-            remove(temp);
-            addToHead(temp);
+
+    void put(int key, int val) {
+        auto it = mp.find(key);
+        if (it != mp.end()) { // 找得到, 更新值, 刷热度
+            Node *node = it->second;
+            node->val = val;
+            fresh(node);
             return;
         }
-        if (size == cap) { // 逐出最久未用的
-            node *rnode = dummy->pre;
-            remove(rnode);
-            map.erase(rnode->key);
-            size--;
-            delete rnode;
+        if (sz_ == cap_) { // 满座, 抽出最底部
+            Node *removed = head->prev;
+            removeNode(removed);
+            mp.erase(removed->key);
+            sz_--;
+            delete removed;
         }
-        // 没有, 则新建
-        node *temp = new node(key, value);
-        addToHead(temp);
-        map[key] = temp;
-        size++;
-    }
-private:
-    // 假设 rnode 已经存在
-    void remove(node *rnode) {
-        // 先跳过当前节点
-        rnode->pre->nxt = rnode->nxt;
-        rnode->nxt->pre = rnode->pre;
-        // 当前节点前后置空
-        rnode->pre = nullptr;
-        rnode->nxt = nullptr;
-    }
-    // 假设 anode 尚未被添加
-    void addToHead(node *anode) {
-        // 先连接后面
-        anode->nxt = dummy->nxt;
-        dummy->nxt->pre = anode;
-        // 再也虚拟节点连接
-        anode->pre = dummy;
-        dummy->nxt = anode;
+        // 新增节点
+        Node *node = new Node(key, val);
+        addToHead(node);
+        mp[key] = node;
+        sz_++;
     }
 
 private:
-    node *dummy;
-    unordered_map<int, node *> map;
-    int size;
-    int cap;
+    // 节点操作, 假设节点已存在
+    void removeNode(Node *node) {
+        // 跳过当前节点
+        node->prev->next = node->next;
+        node->next->prev = node->prev;
+        // 断开源连接
+        node->prev = nullptr;
+        node->next = nullptr;
+    }
+
+    void addToHead(Node *node) {
+        // 第二个节点连接 node
+        head->next->prev = node;
+        node->next = head->next;
+        // head 连接 node
+        head->next = node;
+        node->prev = head;
+    }
+
+    // 刷热度
+    void fresh(Node *node) {
+        removeNode(node);
+        addToHead(node);
+    }
+
+    void destory(Node *node) {
+        // base case
+        if (node == head)
+            return;
+        destory(node->next);
+        removeNode(node);
+        delete node;
+    }
+
+private:
+    unordered_map<int, Node *> mp;
+    Node *head;
+    int sz_;
+    int cap_;
 };
 
 /**
