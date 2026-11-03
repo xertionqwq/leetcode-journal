@@ -26,30 +26,28 @@ using namespace std;
 class Solution {
 public:
     TreeNode* buildTree(vector<int>& preorder, vector<int>& inorder) {
-        unordered_map<int, int> mp; // 中序元素 值->下标 映射
-        for (int i = 0; i < (int)inorder.size(); i++) {
+        unordered_map<int, int> mp;
+        // 记录中序值 -> 下标映射
+        for (int i = 0; i < (int)inorder.size(); i++)
             mp[inorder[i]] = i;
-        }
 
         function<TreeNode *(int, int, int, int)> build;
-
         // 左闭右开
-        build = [&](int prel, int prer, int inl, int inr) -> TreeNode *{
+        build = [&](int pl, int pr, int il, int ir) -> TreeNode * {
             // base case
-            if (prel >= prer)
+            if (pl >= pr)
                 return nullptr;
+            TreeNode *cur = new TreeNode(preorder[pl]);
+            int idx = mp[preorder[pl]]; // 根节点在中序中的位置
+            int leftSize = idx - il; // 左子树节点个数
+            // 分别构造左右子树
+            cur->left = build(pl + 1, pl + leftSize + 1, il, idx);
+            cur->right = build(pl + leftSize + 1, pr, idx + 1, ir);
 
-            TreeNode *root = new TreeNode(preorder[prel]);
-            int idx = mp[root->val];
-            int leftSize = idx - inl; // 根据中序得到左子树节点
-            // 递归构造子节点
-            root->left = build(prel + 1, prel + leftSize + 1, inl, idx);
-            root->right = build(prel + leftSize + 1, prer, idx + 1, inr);
-
-            return root; // 返回已构造好的节点
+            return cur; // 返回当前构造好的节点
         };
 
-        return build(0, (int)preorder.size(), 0, (int)inorder.size());
+        return build(0, preorder.size(), 0, inorder.size());
     }
 };
 // @lc code=end

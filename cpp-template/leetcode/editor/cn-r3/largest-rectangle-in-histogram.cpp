@@ -16,24 +16,24 @@ class Solution {
 public:
     int largestRectangleArea(vector<int>& heights) {
         int n = heights.size();
-        if (n == 1)
-            return heights[0];
 
-        // 设置首尾哨兵
-        vector<int> nums(n + 2, 0);
+        vector<int> arr(n + 2, 0); // 首尾 0 哨兵
         for (int i = 0; i < n; i++)
-            nums[i + 1] = heights[i];
+            arr[i + 1] = heights[i];
+
+        stack<int> stk; // 单调栈
         int res = 0;
-        stack<int> stk; // 单调栈, 记录下标
 
         for (int i = 0; i < n + 2; i++) {
-            while (!stk.empty() && nums[i] < nums[stk.top()]) {
-                int h = nums[stk.top()]; // 高一定是栈顶
+            // 相同元素不出栈, 否则提前弹出, 宽度算小
+            while (!stk.empty() && arr[i] < arr[stk.top()]) {
+                int h = arr[stk.top()]; // 栈顶为当前高
                 stk.pop();
-                int w = i - stk.top() - 1; // 根据左右计算宽
-                res = max(res, w * h);
-            }
-            stk.push(i); // 记录当前下标
+                // 首哨兵可以保证单调栈不为空, 从而使 w 计算边界合法
+                int w = i - stk.top() - 1; // 依据两个开区间计算宽
+                res = max(res, h * w);
+            } // 尾哨兵可以保证单调栈中非 0 高度被清空, 每个高度都会被计算一次
+            stk.push(i); // 当前下标入栈
         }
 
         return res;
