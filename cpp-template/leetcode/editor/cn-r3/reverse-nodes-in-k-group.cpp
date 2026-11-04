@@ -25,28 +25,31 @@ using namespace std;
 class Solution {
 public:
     ListNode* reverseKGroup(ListNode* head, int k) {
-        ListNode *nxt = head;
+        ListNode *tail = head;
         for (int i = 0; i < k; i++) {
-            if (!nxt)
-                return head; // 不足 k 个, 直接返回头
-            nxt = nxt->next;
+            if (!tail) // 不足 k 个
+                return head;
+            tail = tail->next;
         }
-        // 翻转当前区间
-        ListNode *newHead = reverse(head, nxt);
-        nxt = reverseKGroup(nxt, k); // 递归翻转后续区间
-        head->next = nxt; // 当前区间的头变成尾, 正好用来连接
-        // 返回翻转好的新头
+
+        // 先翻转当前 k 个, 得到新头
+        ListNode *newHead = reverse(head, tail);
+        ListNode *nxt = reverseKGroup(tail, k); // 翻转剩余部分
+        // 由于翻转, head 变成了新尾, 直接连接
+        head->next = nxt;
+
         return newHead;
     }
     // 采用区间写法更干净, 不用断开原连接
     ListNode *reverse(ListNode *start, ListNode *last) {
         ListNode *pre = nullptr, *cur = start;
         while (cur != last) {
-            ListNode *nxt = cur->next;
-            cur->next = pre; // 翻转
-            // 移动
+            ListNode *next = cur->next;
+            // 翻转
+            cur->next = pre;
+            // 移动指针
             pre = cur;
-            cur = nxt;
+            cur = next;
         }
         return pre; // 返回新头
     }

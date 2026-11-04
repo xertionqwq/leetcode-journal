@@ -15,35 +15,33 @@ using namespace std;
 class Solution {
 public:
     bool canPartition(vector<int>& nums) {
+        int n = nums.size();
+
         int sum = 0;
         for (int val : nums)
             sum += val;
-        
-        if (sum % 2) // 奇数无法分割和相等的子集
+        if (sum % 2) // 奇数, 无法分割为等和
             return false;
 
-        sum /= 2;
-        int n = nums.size();
-        // 定义 dp 为前 i 个物品能否放进容量为 j 的背包
-        vector<vector<char>> dp(n + 1, vector<char>(sum + 1, 0));
+        int target = sum / 2;
+        // 定义 dp 为对于前 i 个数, 能否装满 j 的和
+        vector<vector<char>> dp(n + 1, vector<char>(target + 1, 0));
         // base case
-        for (int i = 0; i <= n; i++) // 没有物品, 可以装
+        for (int i = 0; i <= n; i++) // 和为 0, 轻松装满
             dp[i][0] = 1;
-        // for (int j = 0; j <= sum; j++) // 没有容量, 无法装
-        //     dp[0][j] = 0;
 
-        for (int i = 1; i <= n; i++) {
-            for (int j = 1; j <= sum; j++) {
-                int w = nums[i - 1];
-                if (j < w) { // 装不下
+        for (int i = 1; i <= n; i++) { // 第 i 个数
+            for (int j = 1; j <= target; j++) {
+                if (j >= nums[i - 1]) { // 能装
+                    // 状态转移, 不装或者装, 取或逻辑
+                    dp[i][j] = dp[i - 1][j] || dp[i - 1][j - nums[i - 1]];
+                } else { // 装不下, 就不装
                     dp[i][j] = dp[i - 1][j];
-                } else { // 不装或者装, 取或逻辑
-                    dp[i][j] = dp[i - 1][j] || dp[i - 1][j - w];
                 }
             }
         }
 
-        return dp[n][sum];
+        return dp[n][target]; // 前 n 个数, 能否凑齐和为 target
     }
 };
 // @lc code=end
