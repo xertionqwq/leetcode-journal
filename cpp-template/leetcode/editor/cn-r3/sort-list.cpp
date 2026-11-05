@@ -28,23 +28,21 @@ public:
         // base case
         if (!head || !head->next)
             return head;
-        // 找到中点并且断开连接
+
         ListNode *mid = findMid(head);
+        // 递归排序左右部分
         head = sortList(head);
         mid = sortList(mid);
 
-        return merge(head, mid); // 升序合并
+        return merge(head, mid); // 合并排序并返回
     }
 
     ListNode *merge(ListNode *a, ListNode *b) {
-        if (!a || !b)
-            return a ? a : b;
-        ListNode head(INT_MIN);
-        ListNode *dummy = &head;
-        ListNode *p = dummy, *p1 = a, *p2 = b;
+        ListNode temp(-1);
+        ListNode *dummy = &temp, *p = dummy;
+        ListNode *p1 = a, *p2 = b;
 
         while (p1 && p2) {
-            // 升序合并
             if (p1->val < p2->val) {
                 p->next = p1;
                 p1 = p1->next;
@@ -54,14 +52,12 @@ public:
             }
             p = p->next;
         }
-        p->next = p1 ? p1 : p2; // 串接剩余部分
+        p->next = p1 ? p1 : p2; // 连接剩余部分
 
         return dummy->next;
     }
 
     ListNode *findMid(ListNode *cur) {
-        if (!cur)
-            return cur;
         ListNode *pre = nullptr, *slow = cur, *fast = cur;
         while (fast && fast->next) {
             pre = slow;
