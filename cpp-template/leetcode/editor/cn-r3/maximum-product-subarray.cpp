@@ -15,16 +15,17 @@ using namespace std;
 class Solution {
 public:
     int maxProduct(vector<int>& nums) {
+        int n = nums.size();
         int res = nums[0];
-        // base case
-        int maxi = res, mini = res; // 当前最大/小子数组
+        int maxi = res, mini = res;
 
-        for (int i = 1; i < (int)nums.size(); i++) {
-            if (nums[i] < 0) // numsi 为负, 此时反转最大最小
+        for (int i = 1; i < n; i++) {
+            if (nums[i] < 0) // 当前数为负, 正负调换
                 swap(maxi, mini);
+            // 更新最值, 要么取, 要么不取
             maxi = max(nums[i], maxi * nums[i]);
             mini = min(nums[i], mini * nums[i]);
-            res = max(res, maxi); // 更新全局最大结果
+            res = max(res, maxi); // 更新全局结果
         }
 
         return res;
