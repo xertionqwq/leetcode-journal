@@ -15,36 +15,34 @@ using namespace std;
 class Solution {
 public:
     string decodeString(string s) {
-        int num = 0;
-        string subStr; // 每层子串
+        stack<string> strs; // 子串栈
         stack<int> nums; // 数字栈
-        stack<string> preStr; // 子串栈
+        string cur = ""; // 当前层的字符串
+        int num = 0; // 后续层的重复数
 
         for (char c : s) {
-            if (isdigit(c)) { // 是数字, 累加求和
+            if (isdigit(c)) { // 是数字
                 num = num * 10 + c - '0';
-            } else if (isalpha(c)) { // 是字符, 纳入子串
-                subStr += c;
-            } else if (c == '[') {
-                // 记录当前子串和数字
-                preStr.push(subStr);
+            } else if (isalpha(c)) { // 是字符
+                cur += c;
+            } else if (c == '[') { // 左括号
+                // 入栈并重置
+                strs.push(cur);
+                cur.clear();
                 nums.push(num);
-                // 置空
-                subStr.clear();
                 num = 0;
-            } else { // 出栈计算
-                string base = subStr;
-                int cnt = nums.top();
+            } else { // 右括号
+                string base = cur; // 需要重复的子串
+                cur = strs.top(); // 上层串
+                strs.pop();
+                int k = nums.top(); // 重复次数
                 nums.pop();
-                subStr = preStr.top(); // 拿到前缀串
-                preStr.pop();
-
-                for (int i = 0; i < cnt; i++) // 重复子串
-                    subStr += base;
+                for (int i = 0; i < k; i++)
+                    cur += base;
             }
         }
 
-        return subStr; // 子串即为最后的结果
+        return cur; // 当前层即为结果
     }
 };
 // @lc code=end
