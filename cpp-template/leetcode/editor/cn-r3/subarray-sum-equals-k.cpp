@@ -15,18 +15,19 @@ using namespace std;
 class Solution {
 public:
     int subarraySum(vector<int>& nums, int k) {
-        int res = 0;
-        int sum = 0; // 单变量前缀和
+        int n = nums.size();
+        int sum = 0; // 前缀和
+        int res = 0; // 结果
         unordered_map<int, int> mp;
-        mp[sum]++; // 0 占位
+        mp[0] = 1; // 初始化
 
         for (int val : nums) {
             sum += val;
-            // k = sum - presum
-            // 我们要找 presum 出现的次数
-            if (mp.count(sum - k))
-                res += mp[sum - k];
-            mp[sum]++; // 当前 sum 出现次数 +1
+            // k = sum - pre, 查看 pre 是否存在
+            auto it = mp.find(sum - k);
+            if (it != mp.end())
+                res += it->second; // 有则计算结果
+            mp[sum]++; // 后加
         }
 
         return res;
