@@ -17,29 +17,23 @@ public:
     int firstMissingPositive(vector<int>& nums) {
         int n = nums.size();
 
-        // 使用原数组作为缓存
+        // 使用原数组哈希, 将 值<->下标 进行映射
+        // 例如 值1<->下标0, 这样第一个不对应的就是第一个缺失的正数
         for (int i = 0; i < n; i++) {
-            // 将值归位到对应的下标
-            // 值没有归位或者无相同值时循环
-            while (nums[i] > 0 && nums[i] <= n && 
-                nums[i] != i + 1 && nums[i] != nums[nums[i] - 1]) {
-                // 将值归位
-                int temp = nums[i];
-                nums[i] = nums[temp - 1];
-                nums[temp - 1] = temp;
+            // 将该值归位对应的下标, 首先进行值的边界检查, 再范围内才能归位
+            // 其次检查重复, 防止重复归位例如 值1<->下标i, 而 下标0<->值1 已经对应, 进而无限循环
+            while (nums[i] > 0 && nums[i] <= n && nums[i] != nums[nums[i] - 1]) {
+                swap(nums[i], nums[nums[i] - 1]);
             }
+            // 每个值最多遍历两次
         }
 
-        // 寻找第一个缺失的正数
-        int res = n + 1; // 假设全部对应
-        for (int i = 0; i < n; i++) {
-            // 下标和值无法对应即为结果
-            // 注意不要用 nums[i] - 1, 测试集有溢出
-            if (nums[i] != i + 1) {
+        int res = n + 1; // 假设所有值都归位了
+        for (int i = 0; i < n; i++)
+            if (nums[i] != i + 1) { // 没归位, 即为第一个缺失的正数
                 res = i + 1;
                 break;
             }
-        }
 
         return res;
     }

@@ -15,33 +15,36 @@ using namespace std;
 class Solution {
 public:
     double findMedianSortedArrays(vector<int>& nums1, vector<int>& nums2) {
-        if (nums1.size() > nums2.size())
-            swap(nums1, nums2); // 在短数组上二分
+        if (nums1.size() > nums2.size()) // 以短数组为标准
+            swap(nums1, nums2);
         int m = nums1.size(), n = nums2.size();
-        int half = (m + n + 1) / 2;   // 左半边应有的个数(奇数时多一个)
+        int half = (m + n + 1) / 2; // 奇数多一
 
-        int lo = 0, hi = m;
-        while (lo <= hi) {
-            int i = (lo + hi) / 2;    // A 分给左半边的个数
-            int j = half - i;         // B 分给左半边的个数, 保证 i+j = half
-
-            // 哨兵: 不存在的一侧当 ±∞, 不等式自动成立
-            int Aleft  = (i == 0) ? INT_MIN : nums1[i - 1];
-            int Aright = (i == m) ? INT_MAX : nums1[i];
-            int Bleft  = (j == 0) ? INT_MIN : nums2[j - 1];
-            int Bright = (j == n) ? INT_MAX : nums2[j];
-
-            if (Aleft > Bright) {          // (1) 不成立 → i 太大
-                hi = i - 1;
-            } else if (Bleft > Aright) {   // (2) 不成立 → i 太小
-                lo = i + 1;
-            } else {                       // 两条都成立 → 答案
-                int leftMax = max(Aleft, Bleft);
-                if ((m + n) % 2) return leftMax;
-                return (leftMax + min(Aright, Bright)) / 2.0;
+        int low = 0, high = m; // 闭区间
+        while (low <= high) {
+            // 数组 A 左侧的个数
+            int mid = low + (high - low) / 2;
+            // 数组 B 左侧的个数
+            int other = half - mid;
+            // 分别计算切开边界的四个数
+            int aleft = mid == 0 ? INT_MIN : nums1[mid - 1];
+            int aright = mid == m ? INT_MAX : nums1[mid];
+            int bleft = other == 0 ? INT_MIN : nums2[other - 1];
+            int bright = other == n ? INT_MAX : nums2[other];
+            if (aleft > bright) { // 大了, 往左走
+                high = mid - 1;
+            } else if (bleft > aright) { // 小了, 往右走
+                low = mid + 1;
+            } else { // 合法
+                int leftMax = max(aleft, bleft);
+                if ((m + n) % 2) // 奇数
+                    return leftMax;
+                else // 偶数, 取平均数
+                    return (leftMax + min(aright, bright)) / 2.0;
             }
         }
-        return 0.0; // 逻辑上走不到这里
+
+        return 0.0; // 正常不会到达这里
     }
 };
 // @lc code=end
