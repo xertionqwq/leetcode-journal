@@ -15,46 +15,40 @@ using namespace std;
 class Solution {
 public:
     vector<vector<string>> solveNQueens(int n) {
-        vector<string> board(n, string(n, '.')); // 游戏板子
-        vector<vector<string>> res; // 结果
-        vector<char> usedCol(n, 0); // 仅记录列
+        vector<string> board(n, string(n, '.')); // 象棋板子
+        vector<vector<string>> res; // 结果记录
+        vector<char> usedi(n, 0); // 已使用的列
 
         auto check = [&](int i, int j) -> bool {
             // 检查列
-            if (usedCol[j])
+            if (usedi[j])
                 return false;
-            // for (int x = i; x >= 0; x--) {
-            //     if (board[x][j] == 'Q')
-            //         return false;
-            // }
             // 检查左上角
-            for (int x = i - 1, y = j - 1; x >= 0 && y >= 0; x--, y--) {
+            for (int x = i - 1, y = j - 1; x >= 0 && y >= 0; x--, y--)
                 if (board[x][y] == 'Q')
                     return false;
-            }
             // 检查右上角
-            for (int x = i - 1, y = j + 1; x >= 0 && y < n; x--, y++) {
+            for (int x = i - 1, y = j + 1; x >= 0 && y < n; x--, y++)
                 if (board[x][y] == 'Q')
                     return false;
-            }
-            return true;
+            return true; // 全部检查完毕, 该位置合法
         };
 
         function<void(int)> backtrack;
+        // 以行为标准
         backtrack = [&](int row) {
             // base case
             if (row == n) {
                 res.emplace_back(board);
                 return;
             }
-            for (int j = 0; j < n; j++) {
-                if (check(row, j)) {
-                    board[row][j] = 'Q'; // 选
-                    usedCol[j] = 1;
-                    backtrack(row + 1);
-                    usedCol[j] = 0;
-                    board[row][j] = '.'; // 撤
-                }
+            for (int col = 0; col < n; col++) {
+                if (!check(row, col)) continue;
+                board[row][col] = 'Q'; // 选
+                usedi[col] = 1;
+                backtrack(row + 1);
+                board[row][col] = '.'; // 撤
+                usedi[col] = 0;
             }
         };
 
