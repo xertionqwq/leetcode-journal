@@ -15,23 +15,21 @@ using namespace std;
 class Solution {
 public:
     int trap(vector<int>& height) {
-        int res = 0, n = height.size();
-        int l = 0, r = n - 1; // 下标
-        // 当前两侧的最长高度
-        int lheight = height[0], rheight = height[n - 1];
+        int n = height.size();
+        int res = 0; // 结果
+        int l = 0, r = n - 1; // 双指针
+        int lh = height[0], rh = height[n - 1];
 
         while (l < r) {
-            // 首先更新两侧
-            lheight = max(lheight, height[l]);
-            rheight = max(rheight, height[r]);
-
-            // 由于能装多少水只取决于短边
-            // 当前能装的水 = 短边 - 当前高度
-            if (lheight < rheight) {
-                res += lheight - height[l];
+            // 更新两侧最高柱
+            lh = max(lh, height[l]);
+            rh = max(rh, height[r]);
+            // 结算当前结果
+            if (height[l] < height[r]) {
+                res += lh - height[l];
                 l++;
             } else {
-                res += rheight - height[r];
+                res += rh - height[r];
                 r--;
             }
         }
