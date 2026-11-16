@@ -15,19 +15,20 @@ using namespace std;
 class Solution {
 public:
     vector<vector<int>> merge(vector<vector<int>>& intervals) {
-        // 按 start 升序排序
-        sort(intervals.begin(), intervals.end(), [](const vector<int> &a, const vector<int> &b)
-             { return a[0] < b[0]; });
+        auto arr = intervals;
+        // 按开头升序排序
+        sort(arr.begin(), arr.end(), [](vector<int> &a, vector<int> &b) { return a[0] < b[0]; });
 
+        int n = arr.size();
         vector<vector<int>> res;
-        res.push_back(intervals[0]);
+        res.emplace_back(arr[0]);
 
-        for (auto &arr : intervals) {
-            if (res.back()[1] < arr[0]) { // 无法合并
-                res.emplace_back(arr);
-            } else { // 可以合并
-                if (res.back()[1] < arr[1]) // 将更远区间进行合并
-                    res.back()[1] = arr[1];
+        for (int i = 1; i < n; i++) {
+            if (res.back()[1] >= arr[i][0]) { // 可以合并
+                // 更新最远区间
+                res.back()[1] = max(res.back()[1], arr[i][1]);
+            } else { // 无法合并
+                res.emplace_back(arr[i]);
             }
         }
 
