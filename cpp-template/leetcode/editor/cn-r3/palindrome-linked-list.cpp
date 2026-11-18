@@ -81,9 +81,9 @@ public:
         };
 
         ListNode *mid = findMid(head);
-        // 分别翻转两部分
-        ListNode *l = reverse(head);
+        // 仅翻转后半部分
         ListNode *r = reverse(mid);
+        ListNode *l = head;
 
         while (l && r) {
             if (l->val != r->val) // 值不等
