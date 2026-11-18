@@ -16,18 +16,15 @@ class Solution {
 public:
     int subarraySum(vector<int>& nums, int k) {
         int n = nums.size();
+        unordered_map<int, int> mp; // 记录前缀和个数
+        mp[0] = 1;
         int sum = 0; // 前缀和
         int res = 0; // 结果
-        unordered_map<int, int> mp;
-        mp[0] = 1; // 初始化
 
         for (int val : nums) {
             sum += val;
-            // k = sum - pre, 查看 pre 是否存在
-            auto it = mp.find(sum - k);
-            if (it != mp.end())
-                res += it->second; // 有则计算结果
-            mp[sum]++; // 后加
+            res += mp[sum - k]; // 先算结果
+            mp[sum]++; // 再纳入当前和
         }
 
         return res;
