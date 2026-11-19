@@ -16,19 +16,18 @@ class Solution {
 public:
     bool wordBreak(string s, vector<string>& wordDict) {
         int n = s.length();
-        // 单词字典
+        // 单词集合
         unordered_set<string> dict(wordDict.begin(), wordDict.end());
-        // 定义到 i 时单词能否拼接完成
+
         vector<char> dp(n + 1, 0);
         dp[0] = 1; // base case
 
         for (int i = 1; i <= n; i++) {
-            for (int len = 1; len <= i; len++) { // 当前可拆分单词的长度
-                int start = i - len;
-                // 注意 start 在 s 串和 dp 中的下标差异
-                if (dp[start] && dict.count(s.substr(start, len))) { // 当前可以拆分
+            for (int j = i - 1; j >= 0; j--) {
+                // 前一个能拆分并且当前有当前的单词
+                if (dp[j] && dict.count(s.substr(j, i - j))) {
                     dp[i] = 1;
-                    break; // 找就退出
+                    break;
                 }
             }
         }

@@ -32,16 +32,17 @@ public:
     }
 
     bool isSym(TreeNode *left, TreeNode *right) {
-        if (!left || !right)
-            return left == right && right == nullptr;
+        if (!left && !right) // 全空, 对称
+            return true;
+        else if (!left || !right) // 仅一个为空, 非对称
+            return false;
 
-        // 首先比较值是否相同
-        bool sameVal = left->val == right->val;
-        // 比较内外侧
-        bool out = isSym(left->left, right->right);
-        bool in = isSym(left->right, right->left);
+        bool sameVal = (left->val == right->val); // 数值相同
+        // 内外对称
+        bool sameOut = isSym(left->left, right->right);
+        bool sameIn = isSym(left->right, right->left);
 
-        return sameVal && out && in; // 全满足才对称
+        return sameVal && sameOut && sameIn;
     }
 };
 // @lc code=end
