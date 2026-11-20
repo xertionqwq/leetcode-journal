@@ -15,26 +15,50 @@ using namespace std;
 class Solution {
 public:
     vector<vector<int>> threeSum(vector<int>& nums) {
-        vector<int> a = nums;
-        sort(a.begin(), a.end()); // 先排序
-        int n = a.size();
-        vector<vector<int>> res;
-        for (int i = 0; i < n; i++) {
-            if (i > 0 && a[i] == a[i - 1]) continue; // 跳过重复的 i
-            if (a[i] > 0) break;                     // 剪枝：最小都 > 0
-            // twoSum
-            int l = i + 1, r = n - 1;
-            while (l < r) {
-                int s = a[i] + a[l] + a[r];
-                if (s == 0) {
-                    res.push_back({a[i], a[l], a[r]}); // 记录结果
-                    while (l < r && a[l] == a[l + 1]) l++;   // 跳过重复
-                    while (l < r && a[r] == a[r - 1]) r--;
-                    l++; r--;                                // ← 越过当前这一对
-                } else if (s < 0) l++;                       // 和太小 → 增大
-                else r--;                                    // 和太大 → 减小
+        sort(nums.begin(), nums.end());
+        int n = nums.size();
+        vector<vector<int>> res; // 结果
+
+        // 两数之和, 返回两元组
+        auto twoSum = [&](int start, int target) {
+            vector<vector<int>> two;
+            int end = nums.size() - 1;
+
+            while (start < end) {
+                int left = nums[start], right = nums[end];
+                int sum = nums[start] + nums[end];
+                if (target == sum) {
+                    two.push_back({nums[start], nums[end]});
+                    while (start < end && left == nums[start])
+                        start++;
+                    while (start < end && right == nums[end])
+                        end--;
+                } else if (sum < target) { // 小了, 往右找更大的
+                    while (start < end && left == nums[start])
+                        start++;
+                } else { // 大了, 往左找更小的
+                    while (start < end && right == nums[end])
+                        end--;
+                }
             }
+
+            return two;
+        };
+
+        for (int i = 0; i < n - 2; i++) {
+            if (nums[i] > 0) // 后面全为正, 不可能和为 0
+                break;
+            int target = -nums[i];
+            auto twos = twoSum(i + 1, target);
+            if (twos.empty()) continue;
+            for (auto &two : twos) {
+                res.push_back({nums[i], two[0], two[1]}); // 纳入结果
+            }
+
+            while (i < n - 3 && nums[i] == nums[i + 1]) // 跳过第一个重复元素
+                i++;
         }
+
         return res;
     }
 };

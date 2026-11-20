@@ -16,48 +16,46 @@ class Solution {
 public:
     bool canFinish(int numCourses, vector<vector<int>>& prerequisites) {
         int n = numCourses;
-        // 建图
-        auto build = [&]() {
-            vector<vector<int>> grid(n);
-            for (auto &edge : prerequisites) {
-                int from = edge[1], to = edge[0];
-                grid[from].push_back(to);
+
+        vector<vector<int>> g(n); // 图
+        for (auto &edge : prerequisites) {
+            g[edge[1]].push_back(edge[0]);
+        }
+
+        vector<int> indegree(n, 0); // 所有课程的入度
+        queue<int> q; // 入度为 0 的队列
+        for (auto &arr : g) {
+            for (int course : arr) {
+                indegree[course]++;
             }
-            return grid;
-        };
+        }
 
-        auto grid = build();
-        vector<int> inmap(n, 0); // 入度表
-        for (auto &arr : grid)
-            for (int to : arr)
-                inmap[to]++;
-
-        queue<int> q;
-        int course = 0; // 已修课表数
-        for (int i = 0; i < n; i++) {
-            if (inmap[i] == 0) {
-                q.push(i); // 入度为 0 的课程入队列
-                course++;
+        int cnt = 0; // 已完成的课程数
+        // 记入入度为 0 的队列
+        for (int course = 0; course < n; course++) {
+            if (indegree[course] == 0) {
+                q.push(course);
+                cnt++;
             }
         }
 
         while (!q.empty()) {
             int sz = q.size();
             for (int i = 0; i < sz; i++) {
-                int from = q.front();
+                int cur = q.front(); // 当前课程修掉
                 q.pop();
-
-                for (int to : grid[from]) {
-                    inmap[to]--; // to 入度减一
-                    if (inmap[to] == 0) { // 入度为零则加入队列
+                for (int to : g[cur]) { // 将下个课程入度减一
+                    indegree[to]--;
+                    if (indegree[to] == 0) {
+                        // 无依赖, 纳入队列
                         q.push(to);
-                        course++;
+                        cnt++;
                     }
                 }
             }
         }
 
-        return course == numCourses; // 能否全部修完
+        return cnt == n; // 能否全部修完
     }
 };
 // @lc code=end
