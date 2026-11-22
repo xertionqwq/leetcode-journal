@@ -25,47 +25,41 @@ using namespace std;
 class Solution {
 public:
     ListNode* mergeKLists(vector<ListNode*>& lists) {
-        if (lists.empty())
+        return merge(lists, 0, lists.size());
+    }
+
+    // 左闭右开
+    ListNode *merge(vector<ListNode*> &lists, int l, int r) {
+        if (l >= r)
             return nullptr;
-        
-        // 合并两条升序链表
-        auto merge = [&](ListNode *a, ListNode *b) -> ListNode * {
-            // 边界
-            if (!a || !b)
-                return a ? a : b;
-            ListNode *dummy = new ListNode(INT_MAX), *p = dummy;
+        int cnt = r - l;
+        if (cnt == 1)
+            return lists[l];
 
-            while (a && b) {
-                if (a->val < b->val) {
-                    p->next = a;
-                    a = a->next;
-                } else {
-                    p->next = b;
-                    b = b->next;
-                }
-                p = p->next;
+        // 分治得到已经排好序的链表
+        ListNode *left = merge(lists, l, l + cnt / 2);
+        ListNode *right = merge(lists, l + cnt / 2, r);
+
+        return mergeTwo(left, right); // 合并并返回
+    }
+
+    ListNode *mergeTwo(ListNode *a, ListNode *b) {
+        ListNode temp(INT_MIN), *p = &temp;
+        ListNode *p1 = a, *p2 = b;
+
+        while (p1 && p2) {
+            if (p1->val < p2->val) {
+                p->next = p1;
+                p1 = p1->next;
+            } else {
+                p->next = p2;
+                p2 = p2->next;
             }
-            p->next = a ? a : b; // 连接剩余部分
+            p = p->next;
+        }
+        p->next = p1 ? p1 : p2; // 连接剩余部分
 
-            return dummy->next; // 返回头节点
-        };
-
-        function<ListNode *(int, int)> mergeK;
-        // 左闭右开
-        mergeK = [&](int l, int r) -> ListNode * {
-            int cnt = r - l; // 计算个数
-            if (cnt == 0)
-                return nullptr;
-            if (cnt == 1)
-                return lists[l];
-            // 得已合并的左右区间
-            ListNode *left = mergeK(l, l + cnt / 2);
-            ListNode *right = mergeK(l + cnt / 2, r);
-
-            return merge(left, right); // 合并左右并返回
-        };
-
-        return mergeK(0, (int)lists.size());
+        return temp.next;
     }
 };
 // @lc code=end
