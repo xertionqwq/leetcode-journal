@@ -16,22 +16,19 @@ class Solution {
 public:
     int jump(vector<int>& nums) {
         int n = nums.size();
-        // 需要跳跃的最小次数 
-        int cnt = 0;
-        // 当前能到的最远距离, 当前区间的结尾
-        int farthest = 0, end = 0;
+        // 区间末尾 and 最远距离
+        int end = 0, farthest = 0;
+        int res = 0;
 
         for (int i = 0; i < n - 1; i++) {
-            // 更新最远距离
-            farthest = max(farthest, nums[i] + i);
-            // 到达区间尾, 需要跳跃了
-            if (i == end) {
-                cnt++;
-                end = farthest; // 更新区间
+            farthest = max(farthest, i + nums[i]); // 更新最远距离
+            if (i == end) { // 到达区间末尾
+                res++;
+                end = farthest;
             }
         }
 
-        return cnt;
+        return res;
     }
 };
 // @lc code=end

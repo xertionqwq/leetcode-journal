@@ -15,30 +15,27 @@ using namespace std;
 class Solution {
 public:
     vector<int> findAnagrams(string s, string p) {
-        int n = s.size();
-        if (n < (int)p.size())
-            return {};
-
+        int n = s.size(), m = p.size();
         unordered_map<char, int> window, need;
-        for (char c : p)
+        for (char c : p) // 记录异位词
             need[c]++;
-
         int cnt = 0;
+
         int l = 0, r = 0;
         vector<int> res;
-
         while (r < n) {
             char rc = s[r];
             r++; // 扩
+            // 先查, 再加
             if (need.count(rc)) {
                 window[rc]++;
                 if (window[rc] == need[rc])
                     cnt++;
             }
 
-            // 长度过长时收缩
-            while (r - l >= (int)p.size()) {
-                if (cnt == need.size()) { // 合法
+            while (r - l >= m) {
+                // 当前就是字母异位词
+                if (cnt == need.size()) {
                     res.push_back(l);
                 }
                 char lc = s[l];
@@ -49,6 +46,7 @@ public:
                     window[lc]--;
                 }
             }
+
         }
 
         return res;
