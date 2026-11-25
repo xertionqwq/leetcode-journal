@@ -20,26 +20,26 @@ public:
         int l = 0, r = n;
 
         while (l < r) {
-            int m = l + (r - l) / 2;
-            if (target == nums[m])
-                return m;
+            int mid = l + (r - l) / 2;
+            if (nums[mid] == target)
+                return mid;
 
-            if (nums[m] >= nums[0]) { // 位于高断崖
-                if (target >= nums[0] && target < nums[m]) { // 位于同侧
-                    r = m;
-                } else { // 不在同侧, 往另一个断崖进发
-                    l = m + 1;
-                }
-            } else { // 位于低断崖
-                if (target <= nums[n - 1] && target > nums[m]) { // 同侧
-                    l = m + 1;
-                } else {
-                    r = m;
-                }
+            if (nums[mid] > nums[0]) { // 在断崖左侧
+                if (target >= nums[0] && target < nums[mid])
+                    // target 也在左侧
+                    r = mid;
+                else // target 不在左侧
+                    l = mid + 1;
+            } else {
+                if (target > nums[mid] && target <= nums[n - 1])
+                    // target 也在右侧
+                    l = mid + 1;
+                else // target 不在右侧
+                    r = mid;
             }
         }
 
-        return -1; // 没找到
+        return -1; // 都找不到
     }
 };
 // @lc code=end

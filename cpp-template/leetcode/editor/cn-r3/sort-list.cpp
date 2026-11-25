@@ -29,17 +29,17 @@ public:
         if (!head || !head->next)
             return head;
 
-        ListNode *mid = findMid(head);
-        // 递归排序左右部分
+        ListNode *mid = findMid(head); // 一分为二
+        // 分别得排好序的两部分
         head = sortList(head);
         mid = sortList(mid);
-
-        return merge(head, mid); // 合并排序并返回
+        // 合并有序部分并返回
+        return merge(head, mid);
     }
 
+    // 合并两条升序链表
     ListNode *merge(ListNode *a, ListNode *b) {
-        ListNode temp(-1);
-        ListNode *dummy = &temp, *p = dummy;
+        ListNode head(INT_MIN), *p = &head;
         ListNode *p1 = a, *p2 = b;
 
         while (p1 && p2) {
@@ -54,9 +54,10 @@ public:
         }
         p->next = p1 ? p1 : p2; // 连接剩余部分
 
-        return dummy->next;
+        return head.next;
     }
 
+    // 断开连接, 并且返回中点
     ListNode *findMid(ListNode *cur) {
         ListNode *pre = nullptr, *slow = cur, *fast = cur;
         while (fast && fast->next) {
