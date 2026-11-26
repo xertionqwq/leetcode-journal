@@ -15,32 +15,37 @@ using namespace std;
 class Solution {
 public:
     string longestPalindrome(string s) {
-        int n = s.length();
+        int n = s.size();
+        int i = 0, len = 0;
 
-        // 从中心扩散验证回文串, 返回最长回文子串的起始和长度
-        auto isPal = [&](int i, int j, int &start, int &len) -> void {
-            while (i >= 0 && j < n && s[i] == s[j]) {
-                i--, j++;
+        auto isPal = [&](int l, int r) {
+            // 从中心处往两侧扩散
+            while (l >= 0 && r < n) {
+                if (s[l] != s[r])
+                    break;
+                l--;
+                r++;
             }
-            start = i + 1;
-            len = j - i + 1 - 2; // 注意 i/j 是非法两端, 需要多减 2
+            // 返回 起点and长度
+            return vector<int>{l + 1, r - l - 1};
         };
 
-        string res = "";
-        for (int i = 0; i < n; i++) {
-            int start = i, len = 0;
-            isPal(i, i, start, len);
-            // 更新最长回文子串
-            if ((int)res.length() < len)
-                res = s.substr(start, len);
-            
-            start = i, len = 0;
-            isPal(i, i + 1, start, len);
-            if ((int)res.length() < len)
-                res = s.substr(start, len);
+        for (int x = 0; x < n; x++) {
+            // 分别计算奇偶部分
+            auto temp1 = isPal(x, x);
+            auto temp2 = isPal(x, x + 1);
+            // 更新结果
+            if (temp1[1] > len) {
+                i = temp1[0];
+                len = temp1[1];
+            }
+            if (temp2[1] > len) {
+                i = temp2[0];
+                len = temp2[1];
+            }
         }
 
-        return res;
+        return s.substr(i, len);
     }
 };
 // @lc code=end

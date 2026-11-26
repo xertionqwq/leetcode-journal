@@ -14,74 +14,70 @@ using namespace std;
 // @lc code=start
 class LRUCache {
     struct Node {
-        int key;
-        int val;
-        Node *next, *prev;
-        Node (int key, int val) : key(key), val(val), next(nullptr), prev(nullptr) {}
+        int key, val;
+        Node *prev, *next;
+        Node (int key, int val) : key(key), val(val), prev(nullptr), next(nullptr) {}
     };
 
 public:
     LRUCache(int capacity) : sz_(0), cap_(capacity) {
-        dummy = new Node(-1, -1);
-        dummy->next = dummy;
-        dummy->prev = dummy;
+        head = new Node(-1, -1);
+        head->next = head;
+        head->prev = head;
     }
 
     ~LRUCache() {
-        destory(dummy->next);
-        delete dummy;
+        destory(head->next);
+        delete head;
     }
 
     int get(int key) {
         auto it = mp.find(key);
-        if (it == mp.end()) // 找不到, 返回
-            return -1;
-        // 刷热度并返回
-        Node *node = it->second;
-        fresh(node);
-        return node->val;
+        if (it != mp.end()) { // 找得到
+            // 刷热度并返回
+            fresh(it->second);
+            return it->second->val;
+        }
+        return -1; // 找不到
     }
 
     void put(int key, int val) {
         auto it = mp.find(key);
-        if (it != mp.end()) { // 存在, 刷热度并更新
-            Node *node = it->second;
-            fresh(node);
-            node->val = val;
+        if (it != mp.end()) { // 找得到
+            // 更新 刷热度并返回
+            fresh(it->second);
+            it->second->val = val;
             return;
         }
-        if (sz_ == cap_) { // 满了, 抽出底部
-            Node *remove = dummy->prev;
-            removeNode(remove);
+        if (sz_ == cap_) { // 容量满了
+            // 清除最久没用的
+            Node *remove = head->prev;
             mp.erase(remove->key);
+            removeNode(remove);
             delete remove;
             sz_--;
         }
-        // 新增节点, 添加至头部
+        // 新增节点
         Node *node = new Node(key, val);
-        addToHead(node);
         mp[key] = node;
+        addToHead(node);
         sz_++;
     }
 
 private:
     // 节点操作, 假设节点已存在
     void removeNode(Node *node) {
-        // 跳过当前节点
-        node->next->prev = node->prev;
         node->prev->next = node->next;
-        // 断开连接
-        node->next = nullptr;
+        node->next->prev = node->prev;
         node->prev = nullptr;
+        node->next = nullptr;
     }
 
     void addToHead(Node *node) {
-        // 新建连接
-        node->next = dummy->next;
-        node->prev = dummy;
-        // 连接当前节点
-        dummy->next->prev = node;
-        dummy->next = node;
+        node->next = head->next;
+        node->prev = head;
+        head->next->prev = node;
+        head->next = node;
     }
 
     // 刷热度
@@ -92,7 +88,7 @@ private:
 
     void destory(Node *node) {
         Node *cur = node;
-        while (cur != dummy) {
+        while (cur != head) {
             Node *nxt = cur->next;
             delete cur;
             cur = nxt;
@@ -100,10 +96,10 @@ private:
     }
 
 private:
-    unordered_map<int, Node *> mp; // key->节点 映射
-    Node *dummy; // 虚拟头节点
-    int sz_;
-    int cap_;
+    unordered_map<int, Node *> mp; // key -> node 映射
+    Node *head;
+    int sz_; // 大小
+    int cap_; // 容量
 };
 
 /**
