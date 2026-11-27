@@ -26,18 +26,20 @@ using namespace std;
 class Solution {
 public:
     bool isValidBST(TreeNode* root) {
-        return isValid(root->left, root, nullptr) && isValid(root->right, nullptr, root);
+        return isValid(root, nullptr, nullptr);
     }
 
     bool isValid(TreeNode *cur, TreeNode *upBound, TreeNode *lowBound) {
         // base case
-        if (!cur)
-            return true;
-        // 验证处于上下界中
-        bool islow = upBound ? cur->val < upBound->val : true;
-        bool ishigh = lowBound ? cur->val > lowBound->val : true;
-        // 结合当前和子树结果进行返回
-        return islow && ishigh && isValid(cur->left, cur, lowBound) && isValid(cur->right, upBound, cur);
+        if (!cur) return true;
+        bool inside1 = true;
+        bool inside2 = true;
+        if (upBound)
+            inside1 = cur->val < upBound->val;
+        if (lowBound)
+            inside2 = cur->val > lowBound->val;
+        // 左侧更新上界 右侧更新下界
+        return inside1 && inside2 && isValid(cur->left, cur, lowBound) && isValid(cur->right, upBound, cur);
     }
 };
 // @lc code=end

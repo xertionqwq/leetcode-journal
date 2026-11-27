@@ -26,25 +26,25 @@ using namespace std;
 class Solution {
 public:
     int maxPathSum(TreeNode* root) {
-        int res = root->val;
+        int res = INT_MIN;
 
-        std::function<int(TreeNode *)> maxPathTrack;
-        maxPathTrack = [&] (TreeNode *cur) {
+        function<int(TreeNode *)> dfs;
+        dfs = [&](TreeNode *cur) {
             // base case
             if (!cur)
                 return 0;
-            // 递归得左右子树的路径
-            int leftMax = maxPathTrack(cur->left);
-            int rightMax = maxPathTrack(cur->right);
-            // 更新全局结果
-            res = max(res, cur->val + leftMax + rightMax);
-            int track = max(leftMax, rightMax) + cur->val; // 传递路径
-            // < 0 直接用 0 截断返回
-            return track > 0 ? track : 0;
+            // 递归得到子树最大结果
+            int left = dfs(cur->left);
+            int right = dfs(cur->right);
+            // 后序计算路径
+            // 更新全局最大结果
+            res = max(res, left + right + cur->val);
+            int curVal = max(left, right) + cur->val;
+            return curVal > 0 ? curVal : 0; // 负数直接用零截断
         };
 
-        maxPathTrack(root);
-        return res; // 返回全局结果
+        dfs(root);
+        return res;
     }
 };
 // @lc code=end
