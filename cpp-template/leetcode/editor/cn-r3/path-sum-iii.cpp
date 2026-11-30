@@ -25,31 +25,33 @@ using namespace std;
  */
 class Solution {
 public:
-    using ll = long long;
     int pathSum(TreeNode* root, int targetSum) {
-        if (!root)
-            return 0;
-        unordered_map<ll, int> mp; // 总和出现次数
-        mp[0] = 1; // 单个节点也计数
-        int res = 0;
+        using ll = long long;
+        ll sum = 0; // 路径和
+        int res = 0; // 结果
+        unordered_map<ll, int> mp; // 当前出现过的路径和的个数
+        mp[0] = 1; // 占位
 
-        function<void(TreeNode *, ll)> path;
-        path = [&](TreeNode *cur, ll sum) {
+        function<void(TreeNode *)> dfs;
+        dfs = [&](TreeNode *cur) {
             // base case
             if (!cur)
                 return;
-
             sum += cur->val;
-            res += mp[sum - targetSum]; // 记录全局结果
-            mp[sum]++; // 记录当前总和次数
-
-            path(cur->left, sum);
-            path(cur->right, sum);
-
-            mp[sum]--; // 撤销
+            // 先查
+            auto it = mp.find(sum - targetSum);
+            if (it != mp.end())
+                res += it->second;
+            // 后更新
+            mp[sum]++;
+            dfs(cur->left);
+            dfs(cur->right);
+            // 撤销
+            mp[sum]--;
+            sum -= cur->val;
         };
 
-        path(root, 0);
+        dfs(root);
         return res;
     }
 };

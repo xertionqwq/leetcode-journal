@@ -15,22 +15,24 @@ using namespace std;
 class Solution {
 public:
     int findDuplicate(vector<int>& nums) {
-        // 快慢指针先判环
+        int n = nums.size();
+        // 快慢指针找环是否存在
         int slow = 0, fast = 0;
-        while (true) { // 范围一定合法, 无需判断
-            slow = nums[slow]; // 一步
-            fast = nums[nums[fast]]; // 两步
+        while (true) { // 由题目可知环一定存在
+            // 所有值在范围内, 无需担心越界
+            slow = nums[slow];
+            fast = nums[nums[fast]];
             if (slow == fast)
                 break;
         }
 
-        slow = 0; // 回到起点找环开头
+        slow = 0; // 找环开头, 即重复数
         while (slow != fast) {
             slow = nums[slow];
             fast = nums[fast];
         }
 
-        return slow; // 重复, 即为重复数
+        return slow;
     }
 };
 // @lc code=end
