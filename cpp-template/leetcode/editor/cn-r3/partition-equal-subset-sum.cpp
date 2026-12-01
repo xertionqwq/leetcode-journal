@@ -16,32 +16,30 @@ class Solution {
 public:
     bool canPartition(vector<int>& nums) {
         int n = nums.size();
-
         int sum = 0;
         for (int val : nums)
             sum += val;
 
-        if (sum % 2) // 奇数, 无法分割为等和子集
+        if (sum % 2) // 奇数, 无法等和分割
             return false;
+        sum /= 2;
 
-        int target = sum / 2;
-        // 定义 dp 为前 i 个数能凑齐和为 j
-        vector<vector<char>> dp(n + 1, vector<char>(target + 1, 0));
-        // base case, 和为 0
+        // dp 表示为前 i 个元素能否凑齐 j
+        vector<vector<char>> dp(n + 1, vector<char>(sum + 1, 0));
         for (int i = 0; i <= n; i++)
-            dp[i][0] = 1;
+            dp[i][0] = 1; // 凑齐 0 很容易
 
         for (int i = 1; i <= n; i++) {
-            for (int j = 1; j <= target; j++) {
-                if (j < nums[i - 1]) { // 装不下, 不装
+            for (int j = 1; j <= sum; j++) {
+                if (j - nums[i - 1] < 0) { // 格子不够了, 那就不选
                     dp[i][j] = dp[i - 1][j];
-                } else { // 能装, 选择装或不装
+                } else { // 格子够, 选或不选, 取或逻辑
                     dp[i][j] = dp[i - 1][j] || dp[i - 1][j - nums[i - 1]];
                 }
             }
         }
 
-        return dp[n][target];
+        return dp[n][sum];
     }
 };
 // @lc code=end
