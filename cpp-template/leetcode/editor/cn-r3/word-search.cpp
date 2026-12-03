@@ -16,40 +16,38 @@ class Solution {
 public:
     bool exist(vector<vector<char>>& board, string word) {
         int m = board.size(), n = board[0].size();
-        vector<vector<int>> dirs{ // 四个方向
-            {1, 0}, {0, 1}, {-1, 0}, {0, -1}
+        bool find = false;
+        vector<vector<int>> dirs{
+            {0, 1}, {1, 0}, {0, -1}, {-1, 0}
         };
 
-        bool find = false; // 结果
-        function<void(int, int, int)> backtrack; // 回溯
-
-        backtrack = [&](int i, int j, int sz) {
-            // 剪枝
-            if (find || board[i][j] != word[sz])
-                return;
-            // 找到串了
-            if (sz == (int)word.size() - 1) {
+        function<void(int, int, int)> traverse;
+        traverse = [&](int i, int j, int idx) {
+            // base case
+            if (idx == (int)word.size() - 1 && board[i][j] == word[idx]) {
                 find = true;
                 return;
             }
-            char before = board[i][j];
-            board[i][j] = '.'; // 选
-            
+            // 已找到或字母不匹配
+            if (find || board[i][j] != word[idx])
+                return;
+
+            char c = board[i][j];
+            board[i][j] = '.'; // 修改, 防止走回头路
             for (auto &dir : dirs) {
                 int nx = i + dir[0], ny = j + dir[1];
                 // 边界检查
                 if (nx < 0 || ny < 0 || nx >= m || ny >= n)
                     continue;
-                backtrack(nx, ny, sz + 1);
+                traverse(nx, ny, idx + 1);
             }
-
-            board[i][j] = before; // 撤
+            board[i][j] = c; // 回溯
         };
 
-        // 以每个格子为起点
+        // 以每个单元格作为起点
         for (int i = 0; i < m; i++)
             for (int j = 0; j < n; j++)
-                backtrack(i, j, 0);
+                traverse(i, j, 0);
 
         return find;
     }
