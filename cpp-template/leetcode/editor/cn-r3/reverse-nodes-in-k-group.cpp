@@ -27,31 +27,28 @@ public:
     ListNode* reverseKGroup(ListNode* head, int k) {
         ListNode *tail = head;
         for (int i = 0; i < k; i++) {
-            if (!tail) // 不足 k 个
+            if (!tail) // 不足 k 个, 直接返回
                 return head;
             tail = tail->next;
         }
-
-        // 先翻转当前 k 个, 得到新头
+        // 先翻转当前部分
         ListNode *newHead = reverse(head, tail);
-        ListNode *nxt = reverseKGroup(tail, k); // 翻转剩余部分
-        // 由于翻转, head 变成了新尾, 直接连接
-        head->next = nxt;
-
-        return newHead;
+        // 得后面翻转好的部分并连接
+        // 注意 head 因为翻转变为了尾
+        head->next = reverseKGroup(tail, k);
+        return newHead; // 返回新头
     }
-    // 采用区间写法更干净, 不用断开原连接
-    ListNode *reverse(ListNode *start, ListNode *last) {
+    // 翻转链表, 使用区间写法
+    ListNode *reverse(ListNode *start, ListNode *finish) {
         ListNode *pre = nullptr, *cur = start;
-        while (cur != last) {
-            ListNode *next = cur->next;
-            // 翻转
-            cur->next = pre;
-            // 移动指针
+        while (cur != finish) {
+            ListNode *nxt = cur->next;
+            cur->next = pre; // 翻转
+            // 指针移动
             pre = cur;
-            cur = next;
+            cur = nxt;
         }
-        return pre; // 返回新头
+        return pre; // 返回翻转好的新头
     }
 };
 // @lc code=end

@@ -13,74 +13,73 @@ using namespace std;
 
 // @lc code=start
 class Trie {
-    struct TrieNode {
-        bool isEnd; // 是否为单词结尾
-        vector<TrieNode *> next; // 26 个字符后驱
-        TrieNode() {
-            isEnd = false;
-            next = vector<TrieNode *>(26, nullptr);
+    struct Node { // 前缀树节点
+        bool isEnd; // 该节点是否是单词结尾
+        vector<Node *> nxt; // 26 个后驱单词
+        Node(bool end = false) : isEnd(end) {
+            nxt.resize(26, nullptr);
         }
     };
 
 public:
     Trie() {
-        root = new TrieNode();
+        dummy = new Node();
     }
-
     ~Trie() {
-        destory(root);
+        destroy(dummy);
     }
-    
-    void insert(string word) {
-        TrieNode *p = root;
-        for (char c : word) {
-            int cr = c - 'a';
-            if (p->next[cr] == nullptr) // 该字符没有出现过, 则创建
-                p->next[cr] = new TrieNode();
-            p = p->next[cr]; // 移动
-        }
-        p->isEnd = true; // 标记单词结尾
-    }
-    
-    // word 是否在树中, 检测 isEnd
-    bool search(string word) {
-        bool isEnd = false;
-        bool isContain = find(word, isEnd);
-        return isEnd && isContain;
-    }
-    // prefix 前缀是否在树中, 无需检查 isEnd 
-    bool startsWith(string prefix) {
-        bool isEnd = false;
-        return find(prefix, isEnd);
-    }
-
-private:
-    // 辅助函数, 查询 s 串
-    bool find(string &s, bool &isEnd) {
-        TrieNode *p = root;
-        isEnd = false;
-        for (char c : s) {
-            int cr = c - 'a';
-            if (p->next[cr] == nullptr) // 不存在
-                return false;
-            p = p->next[cr]; // 移动
-        }
-        isEnd = p->isEnd; // 是否为单词结尾
-        return true;
-    }
-
-    // 辅助函数, 后序析构树
-    void destory(TrieNode *p) {
+    void destroy(Node *cur) {
         // base case
-        if (!p)
+        if (!cur)
             return;
-        for (auto child: p->next)
-            destory(child);
-        delete p;
+        for (Node *n : cur->nxt)
+            destroy(n);
+        // 后序位置删除节点
+        delete cur;
+    }
+
+    void insert(string word) {
+        Node *p = dummy;
+        for (char c : word) {
+            if (!p->nxt[c - 'a']) {
+                // 没有, 就新建后继
+                p->nxt[c - 'a'] = new Node();
+            }
+            // 无论后继是否存在, 指针都需要移动
+            p = p->nxt[c - 'a'];
+        }
+        p->isEnd = true; // 到单词结尾了, 至为 true
+    }
+
+    // 搜索 word 单词是否存在
+    bool search(string word) {
+        Node *end = find(word);
+        return end == nullptr ? false : end->isEnd;
+    }
+
+    // 搜索 prefix 是否是某个单词的前缀
+    bool startsWith(string prefix) {
+        Node *end = find(prefix);
+        return end == nullptr ? false : true;
     }
 
 private:
-    TrieNode *root;
+    // 通用查找函数, 找到是返回节点指针
+    Node *find(string &s) {
+        bool f = true;
+        Node *p = dummy;
+        for (char c : s) {
+            if (!p->nxt[c - 'a']) {
+                // 没有后继, 说明不存在该单词
+                f = false;
+                break;
+            }
+            p = p->nxt[c - 'a']; // 否则指针移动
+        }
+        return f ? p : nullptr;
+    }
+
+    Node *dummy; // 虚拟头节点
 };
 
 /**
