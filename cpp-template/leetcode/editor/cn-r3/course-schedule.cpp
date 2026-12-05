@@ -16,46 +16,40 @@ class Solution {
 public:
     bool canFinish(int numCourses, vector<vector<int>>& prerequisites) {
         int n = numCourses;
-
+        vector<int> indegree(n, 0); // 入度表
         vector<vector<int>> g(n); // 图
         for (auto &edge : prerequisites) {
+            // from --> to
             g[edge[1]].push_back(edge[0]);
+            indegree[edge[0]]++;
         }
 
-        vector<int> indegree(n, 0); // 所有课程的入度
         queue<int> q; // 入度为 0 的队列
-        for (auto &arr : g) {
-            for (int course : arr) {
-                indegree[course]++;
+        int cnt = 0; // 独立计数器, 记录已经修完的课程
+        for (int from = 0; from < n; from++) {
+            // 入度为 0 则纳入队列
+            if (indegree[from] == 0) {
+                q.push(from);
             }
         }
 
-        int cnt = 0; // 已完成的课程数
-        // 记入入度为 0 的队列
-        for (int course = 0; course < n; course++) {
-            if (indegree[course] == 0) {
-                q.push(course);
-                cnt++;
-            }
-        }
-
+        // bfs
         while (!q.empty()) {
             int sz = q.size();
             for (int i = 0; i < sz; i++) {
-                int cur = q.front(); // 当前课程修掉
+                int cur = q.front();
                 q.pop();
-                for (int to : g[cur]) { // 将下个课程入度减一
-                    indegree[to]--;
+                cnt++;
+                for (int to : g[cur]) {
+                    indegree[to]--; // 入度减少
                     if (indegree[to] == 0) {
-                        // 无依赖, 纳入队列
                         q.push(to);
-                        cnt++;
                     }
                 }
             }
         }
 
-        return cnt == n; // 能否全部修完
+        return cnt == n; // 所有课程是否修完
     }
 };
 // @lc code=end
