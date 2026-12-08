@@ -26,28 +26,31 @@ using namespace std;
 class Solution {
 public:
     TreeNode* buildTree(vector<int>& preorder, vector<int>& inorder) {
-        unordered_map<int, int> mp;
-        // 记录中序值 -> 下标映射
+        unordered_map<int, int> mp; // 中序的值->下标映射
         for (int i = 0; i < (int)inorder.size(); i++)
             mp[inorder[i]] = i;
 
+        int n = preorder.size(), m = inorder.size();
+        // 双左闭右开
         function<TreeNode *(int, int, int, int)> build;
-        // 左闭右开
         build = [&](int pl, int pr, int il, int ir) -> TreeNode * {
+            int sz = pr - pl; // 前序剩余个数
             // base case
-            if (pl >= pr)
+            if (sz == 0)
                 return nullptr;
+            if (sz == 1)
+                return new TreeNode(preorder[pl]);
+            // 创建新节点
             TreeNode *cur = new TreeNode(preorder[pl]);
-            int idx = mp[preorder[pl]]; // 根节点在中序中的位置
-            int leftSize = idx - il; // 左子树节点个数
-            // 分别构造左右子树
+            int idx = mp[cur->val]; // 在中序中的位置
+            int leftSize = idx - il; // 左子树还剩的个数
+            // 递归构建子树并连接
             cur->left = build(pl + 1, pl + leftSize + 1, il, idx);
             cur->right = build(pl + leftSize + 1, pr, idx + 1, ir);
-
-            return cur; // 返回当前构造好的节点
+            return cur;
         };
 
-        return build(0, preorder.size(), 0, inorder.size());
+        return build(0, n, 0, m);
     }
 };
 // @lc code=end
