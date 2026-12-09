@@ -15,19 +15,19 @@ using namespace std;
 class Solution {
 public:
     bool wordBreak(string s, vector<string>& wordDict) {
-        int n = s.length();
-        // 单词集合
-        unordered_set<string> dict(wordDict.begin(), wordDict.end());
-
+        int n = s.size();
+        // 字典集
+        unordered_set<string> st(wordDict.begin(), wordDict.end());
+        // 定义 dp 为 0..i 能否被单词拆分
         vector<char> dp(n + 1, 0);
         dp[0] = 1; // base case
 
         for (int i = 1; i <= n; i++) {
-            for (int j = i - 1; j >= 0; j--) {
-                // 前一个能拆分并且当前有当前的单词
-                if (dp[j] && dict.count(s.substr(j, i - j))) {
+            for (int j = 0; j < i; j++) {
+                // 前面能拆分且当前的单词能拆分
+                if (dp[j] && st.count(s.substr(j, i - j))) {
                     dp[i] = 1;
-                    break;
+                    break; // 找到一个即可
                 }
             }
         }
