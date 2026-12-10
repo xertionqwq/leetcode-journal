@@ -86,35 +86,36 @@ private:
 class MedianFinder {
 public:
     MedianFinder() {
-        maxheap = std::make_unique<Heap>([](int a, int b)
-                                         { return a > b; });
-        minheap = std::make_unique<Heap>([](int a, int b)
-                                         { return a < b; });
+        maxHeap = make_unique<Heap>([](int a, int b)
+                                    { return a > b; });
+        minHeap = make_unique<Heap>([](int a, int b)
+                                    { return a < b; });
     }
     
     void addNum(int num) {
-        if (maxheap->getSize() == minheap->getSize()) { // 数量一致
-            // 先放右侧小堆, 将最小淘汰到大堆, 保持大堆多一
-            minheap->push(num);
-            maxheap->push(minheap->pop());
+        if (maxHeap->getSize() == minHeap->getSize()) {
+            // 两者数量一致, 将小堆最小降级至大堆
+            minHeap->push(num);
+            maxHeap->push(minHeap->pop());
         } else { // 大堆多一
-            // 先放大堆, 将最大升级到小堆, 结束后数量一致
-            maxheap->push(num);
-            minheap->push(maxheap->pop());
+            // 先放大堆, 并将最大升级至小堆
+            maxHeap->push(num);
+            minHeap->push(maxHeap->pop());
         }
     }
     
     double findMedian() {
-        int total = maxheap->getSize() + minheap->getSize();
-        if (total % 2) // 奇数
-            return maxheap->top(); // maxheap 多一
-        return (maxheap->top() + minheap->top()) / 2.0; // 偶数
+        int total = maxHeap->getSize() + minHeap->getSize();
+        if (total % 2) { // 奇数
+            return maxHeap->top();
+        } else { // 偶数
+            return (maxHeap->top() + minHeap->top()) / 2.0;
+        }
     }
 
 private:
-    using HeapPtr = std::unique_ptr<Heap>;
-    HeapPtr maxheap;
-    HeapPtr minheap;
+    unique_ptr<Heap> maxHeap; // 大堆, 管前半部分
+    unique_ptr<Heap> minHeap; // 小堆, 管后半部分
 };
 
 /**

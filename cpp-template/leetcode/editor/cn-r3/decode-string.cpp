@@ -15,34 +15,35 @@ using namespace std;
 class Solution {
 public:
     string decodeString(string s) {
-        string res = ""; // 当前层的串
-        int cnt = 0; // 需要重复的次数
-        stack<int> num; // 维护数字栈
-        stack<string> stk; // 维护子串栈
+        int n = s.size();
+        stack<int> nums; // 数字栈
+        stack<string> str; // 字符串栈
+        int num = 0;
+        string cur = "";
 
         for (char c : s) {
-            if (c >= '0' && c <= '9') { // 数字
-                cnt = cnt * 10 + c - '0';
-            } else if (c >= 'a' && c <= 'z') { // 字母
-                res += c;
+            if (isdigit(c)) { // 数字
+                num = num * 10 + c - '0';
+            } else if (isalpha(c)) { // 字符
+                cur += c;
             } else if (c == '[') {
-                // 分别入栈并清零
-                num.push(cnt);
-                cnt = 0;
-                stk.push(res);
-                res.clear();
-            } else { // ]
-                string base = res;
-                res = stk.top();
-                stk.pop();
-                int k = num.top(); // 重复次数
-                num.pop();
+                // 入栈并清零
+                nums.push(num);
+                str.push(cur);
+                num = 0;
+                cur = "";
+            } else if (c == ']') { // 结算
+                string base = cur;
+                int k = nums.top();
+                cur = str.top();
+                nums.pop();
+                str.pop();
                 for (int i = 0; i < k; i++)
-                    res += base;
+                    cur += base;
             }
         }
 
-        return res; // 最后即为结果
+        return cur; // 最后即为结果
     }
 };
 // @lc code=end
