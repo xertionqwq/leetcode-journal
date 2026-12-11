@@ -16,16 +16,18 @@ class Solution {
 public:
     bool canJump(vector<int>& nums) {
         int n = nums.size();
-        int farthest = 0; // 能走到的最远距离
+        int farthest = -1;
 
-        for (int i = 0; i < n - 1; i++) {
-            // 贪心取当前能到达的最远距离
+        for (int i = 0; i < n - 1; i++) { // 最后一位不管
+            // 更新最远距离
             farthest = max(farthest, i + nums[i]);
-            if (farthest == i) // 走不动了
+            if (farthest == i) // 跳不动了
                 return false;
+            if (farthest >= n)
+                break;
         }
 
-        return farthest >= n - 1;
+        return true;
     }
 };
 // @lc code=end

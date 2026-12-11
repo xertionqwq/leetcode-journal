@@ -16,17 +16,17 @@ class Solution {
 public:
     vector<int> productExceptSelf(vector<int>& nums) {
         int n = nums.size();
-        vector<int> res(n);
-        res[0] = 1;
+        vector<int> res(n, 1);
 
-        // 先计算左侧部分
+        // 从左到右, 走第一遍
         for (int i = 1; i < n; i++) {
             res[i] = res[i - 1] * nums[i - 1];
         }
-        // 再计算右侧部分
+
         int temp = 1;
+        // 从右到左, 走第二遍
         for (int i = n - 2; i >= 0; i--) {
-            temp *= nums[i + 1]; // O(1) 单独计算右侧
+            temp *= nums[i + 1];
             res[i] *= temp;
         }
 
