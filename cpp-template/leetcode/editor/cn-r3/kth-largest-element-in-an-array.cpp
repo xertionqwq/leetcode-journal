@@ -13,82 +13,97 @@ using namespace std;
 
 // @lc code=start
 
-// 最大堆
-class heap {
+// 最小堆
+class Heap {
 public:
-    heap(int cap) : size(0), cap(cap) {
-        arr.resize(cap);
+    Heap(int k) : cap(k), sz(0) {
+        heap.reserve(cap);
     }
 
-    // 堆顶最大值
-    int top() {
-        return arr[0];
-    }
-    // 返回堆顶最大值并且出堆
-    int pop() {
-        int res = arr[0];
-        arr[0] = arr[size - 1]; // 将最后元素放在栈顶
-        sink(0); // 下沉
-        size--;
-        return res; // 返回堆顶
-    }
-    // 纳入堆中
     void push(int val) {
-        arr[size] = val;
-        swin(size); // 上浮
-        size++; // 调整水位
+        if (sz == cap) { // 容量满了, 将顶部踢出
+            pop();
+        }
+        heap[sz] = val; // 末尾添加
+        sz++; // 水位上升
+        swin(sz - 1);
+    }
+
+    int pop() {
+        int res = top();
+        heap[0] = low(); // 覆盖顶部
+        sz--; // 水位下降
+        sink(0);
+        return res;
+    }
+
+    int top() {
+        return heap[0];
+    }
+
+    int low() {
+        return heap[sz - 1];
+    }
+
+    int size() {
+        return sz;
     }
 
 private:
     // 节点索引函数
-    int left(int node) {
-        return node * 2 + 1;
-    }
-    int right(int node) {
-        return node * 2 + 2;
-    }
-    int root(int node) {
+    int parent(int node) {
         return (node - 1) / 2;
     }
 
-    // 节点上浮函数
+    int left(int node) {
+        return node * 2 + 1;
+    }
+
+    int right(int node) {
+        return node * 2 + 2;
+    }
+
+    // 上浮
     void swin(int node) {
-        while (node > 0 && arr[node] > arr[root(node)]) {
-            swap(arr[node], arr[root(node)]); // 交换, 上浮
-            node = root(node); // 下标指针移动
+        while (node > 0 && heap[node] < heap[parent(node)]) {
+            swap(heap[node], heap[parent(node)]); // 交换值
+            node = parent(node); // 索引更新
         }
     }
-    // 节点下沉函数
+
+    // 下沉
     void sink(int node) {
-        while (node < size) {
-            int maxNode = node; // 需要交换的节点
-            if (left(node) < size && arr[left(node)] > arr[maxNode])
-                maxNode = left(node);
-            if (right(node) < size && arr[right(node)] > arr[maxNode])
-                maxNode = right(node);
-            if (maxNode == node)
-                return;
-            swap(arr[node], arr[maxNode]); // 交换, 下沉
-            node = maxNode; // 指针移动
+        while (true) {
+            int swap = node;
+            if (left(node) < sz && heap[swap] > heap[left(node)])
+                swap = left(node);
+            if (right(node) < sz && heap[swap] > heap[right(node)])
+                swap = right(node);
+            if (node == swap)
+                break;
+            std::swap(heap[node], heap[swap]); // 交换值
+            node = swap; // 更新索引
         }
     }
 
 private:
-    vector<int> arr; // 堆底层数组
-    int size;
-    int cap;
+    vector<int> heap; // 堆底层数组
+    int cap; // 容量恒等
+    int sz; // 当前数组长度
 };
 
 class Solution {
 public:
     int findKthLargest(vector<int>& nums, int k) {
         int n = nums.size();
-        heap heap(n); // 最大堆
+        Heap heap(k); // 最小堆
+
         for (int val : nums)
-            heap.push(val);
-        for (int i = 0; i < k - 1; i++) // 前 k - 1 个出堆
-            heap.pop();
-        return heap.top(); // 此时堆顶就是第 k 大
+            // 注意何时才能入堆
+            if (heap.size() < k || heap.top() < val)
+                heap.push(val);
+        // 最小堆的顶部即为第 K 个大的元素
+        return heap.top(); 
     }
 };
 // @lc code=end

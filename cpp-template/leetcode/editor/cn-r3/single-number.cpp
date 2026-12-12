@@ -15,9 +15,9 @@ using namespace std;
 class Solution {
 public:
     int singleNumber(vector<int>& nums) {
-        int res = 0;
-        for (int i = 0; i < (int)nums.size(); i++)
-            res ^= nums[i];
+        int res = 0; // 初始化为 0
+        for (int val : nums)
+            res ^= val; // 异或运算
         return res;
     }
 };
