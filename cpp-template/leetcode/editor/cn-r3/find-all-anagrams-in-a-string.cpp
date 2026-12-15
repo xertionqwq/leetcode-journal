@@ -15,38 +15,34 @@ using namespace std;
 class Solution {
 public:
     vector<int> findAnagrams(string s, string p) {
-        int n = s.size(), m = p.size();
         unordered_map<char, int> window, need;
-        for (char c : p) // 记录异位词
+        for (char c : p)
             need[c]++;
-        int cnt = 0;
 
+        // 滑动窗口
         int l = 0, r = 0;
+        int cnt = 0; // 合法个数
         vector<int> res;
-        while (r < n) {
-            char rc = s[r];
-            r++; // 扩
-            // 先查, 再加
+
+        while (r < (int)s.size()) {
+            char rc = s[r++]; // 扩
             if (need.count(rc)) {
                 window[rc]++;
                 if (window[rc] == need[rc])
                     cnt++;
             }
-
-            while (r - l >= m) {
-                // 当前就是字母异位词
-                if (cnt == need.size()) {
+            while (r - l >= (int)p.size()) {
+                // 记录结果
+                if (cnt == (int)need.size()) {
                     res.push_back(l);
                 }
-                char lc = s[l];
-                l++; // 缩
+                char lc = s[l++]; // 缩
                 if (need.count(lc)) {
                     if (window[lc] == need[lc])
                         cnt--;
                     window[lc]--;
                 }
             }
-
         }
 
         return res;

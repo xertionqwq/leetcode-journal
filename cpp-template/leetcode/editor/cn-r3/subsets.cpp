@@ -16,23 +16,21 @@ class Solution {
 public:
     vector<vector<int>> subsets(vector<int>& nums) {
         int n = nums.size();
-
         vector<vector<int>> res; // 结果
-        vector<int> track; // 子集路径
+        vector<int> track; // 路径
 
-        function<void(int idx)> backtrack; // 回溯
-        backtrack = [&](int idx) {
-            // base case
-            res.emplace_back(track);
-
+        function<void(int)> traverse;
+        traverse = [&](int idx) {
+            // 记录结果
+            res.push_back(track);
             for (int i = idx; i < n; i++) {
                 track.push_back(nums[i]); // 选
-                backtrack(i + 1);
+                traverse(i + 1);
                 track.pop_back(); // 撤
             }
         };
 
-        backtrack(0);
+        traverse(0);
         return res;
     }
 };
