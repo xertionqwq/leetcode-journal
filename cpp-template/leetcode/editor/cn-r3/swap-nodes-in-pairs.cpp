@@ -25,21 +25,26 @@ using namespace std;
 class Solution {
 public:
     ListNode* swapPairs(ListNode* head) {
-        if (!head || !head->next)
+        if(!head || !head->next)
             return head;
-        // 交换当前两个节点, 返回交换好的头节点
+
         function<ListNode *(ListNode *, ListNode *)> swapTwo;
-        swapTwo = [&](ListNode *p1, ListNode *p2) -> ListNode *{
+        swapTwo = [&](ListNode *cur, ListNode *mid) -> ListNode * {
             // base case
-            if (!p2) // 仅有单个节点, 直接返回
-                return p1;
-            ListNode *nxt = nullptr;
-            nxt = p2->next ? swapTwo(p2->next, p2->next->next) : nullptr;
-            // 交换, 并连接后续节点
-            p2->next = p1;
-            p1->next = nxt;
-            return p2; // 返回新头节点
+            if (!mid)
+                return cur;
+            ListNode *nxt = mid->next;
+            if (!nxt) { // 空, 仅返回 nullptr
+                nxt = swapTwo(nullptr, nullptr);
+            } else { // 非空
+                nxt = swapTwo(nxt, nxt->next);
+            }
+            // 后序位置交换
+            mid->next = cur;
+            cur->next = nxt;
+            return mid; // 返回新头
         };
+
         return swapTwo(head, head->next);
     }
 };
