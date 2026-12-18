@@ -16,34 +16,35 @@ class Solution {
 public:
     bool canFinish(int numCourses, vector<vector<int>>& prerequisites) {
         int n = numCourses;
-        vector<int> indegree(n, 0); // 入度表
         vector<vector<int>> g(n); // 图
+        vector<int> indegree(n, 0); // 入度表
+
         for (auto &e : prerequisites) {
-            g[e[1]].push_back(e[0]); // 建图
-            indegree[e[0]]++; // 建表
+            g[e[1]].push_back(e[0]);
+            indegree[e[0]]++;
         }
 
-        queue<int> q; // 可完成且待完成队列
+        int cnt = 0; // 修完的课程数
+        queue<int> q; // 入度为 0 的课程
         for (int i = 0; i < n; i++) {
             if (indegree[i] == 0)
                 q.push(i);
         }
 
-        int cnt = 0; // 已完成的课程数
         while (!q.empty()) {
             int sz = q.size();
             for (int i = 0; i < sz; i++) {
-                int from = q.front();
+                int cur = q.front();
                 q.pop();
-                cnt++; // 完成该课程
-                for (int to : g[from]) {
-                    if (--indegree[to] == 0)
-                        q.push(to);
+                cnt++; // 计数，该课程已修完
+                for (int nxt : g[cur]) {
+                    if (--indegree[nxt] == 0)
+                        q.push(nxt); // 新入度为 0 的课程入队列
                 }
             }
         }
 
-        return cnt == n; // 能否全部完成
+        return cnt == n; // 所有课程能否修完
     }
 };
 // @lc code=end
