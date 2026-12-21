@@ -5,8 +5,8 @@
 
 ## 1. 项目定位
 
-Hot 100 第二遍 / 第三遍的题解归档仓库，C++ 为主，由 VS Code 的
-`labuladong-leetcode-helper` 插件驱动。
+以知识点为主线练习 C++ 算法，交替学习新知识与复习旧知识。使用 VS Code 的
+`labuladong-leetcode-helper` 插件生成题目文件，保留 Hot 100 二刷、三刷归档。
 
 仓库里有 5 个语言模板目录（cpp / go / java / js / python），**目前只有 `cpp-template` 在用**。
 
@@ -15,12 +15,22 @@ Hot 100 第二遍 / 第三遍的题解归档仓库，C++ 为主，由 VS Code �
 | 路径 | 规则 |
 |---|---|
 | `cpp-template/leetcode/editor/cn/` | **二刷归档，100 道，只读。禁止修改，也禁止把新题写进来** |
-| `cpp-template/leetcode/editor/cn-r3/` | **三刷题解，新题一律写这里** |
+| `cpp-template/leetcode/editor/cn-r3/` | 三刷归档，只读，保留原路径 |
+| `cpp-template/leetcode/editor/cn-practice/` | 中国站新题和重练题的唯一写入目录 |
 | `cpp-template/leetcode/editor/common/` | 插件辅助文件（`ListNode.cpp` / `TreeNode.cpp`），不要改 |
-| `cpp-template/doc/三刷计划书.md` | 三刷规划（给人看的）；规则变了要同步它 |
+| `cpp-template/doc/三刷计划书.md` | 三刷历史记录，原复习规则已停用 |
+| [算法学习路线](cpp-template/doc/算法学习路线.md) | 统一维护当前练习、候选专题、已完成专题和待复习项 |
 | `cpp-template/.lcpr_data/` | 插件的记忆曲线数据，已 gitignore |
 
-追踪表 `Hot100二刷追踪.xlsx` 在 **OneDrive**，不在仓库里。
+OneDrive 的 `Hot100二刷追踪.xlsx` 保留为历史资料，日常练习不再维护到期队列。
+
+### 练习与复盘
+
+- 算法练习为次要任务，每天总计 45～60 分钟，包含讲解、编码、测试与复盘。默认只安排一道题或一个知识点，时间到就记录卡点，下次续做。
+- 选题前读学习路线。旧知识先白纸尝试，再按遗忘点复习。新知识先讲原理和推导，再让用户独立实现。盲测时隐藏专题与解法。
+- 用户直接贴代码时独立判断对错，先说明结论和依据。有问题时优先给最小反例和出错位置。用户只要提示时分步提示，保留独立实现的机会。
+- 完成练习后按证据更新路线，记录题号、结果和最值得复习的一点。区分本地验证、用户反馈的在线通过和独立完成情况，不凭文件存在推断掌握度。
+- 达到 L3 可归档，后续通过陌生题检验 L4。只把实际暴露的问题加入待复习项，解决后移除。速查更新单独记录。
 
 ### 算法知识沉淀
 
@@ -35,10 +45,8 @@ Hot 100 第二遍 / 第三遍的题解归档仓库，C++ 为主，由 VS Code �
 - 编译：`g++ -std=c++17 -O2`
 - 文件由插件生成，**不要手改头部**：
   `@lc app=leetcode.cn id=N lang=cpp`、`@lcpr version=...`、`// @lc code=start` / `// @lc code=end`
-- 新题必须落到 `cn-r3/`，靠 `cpp-template/.vscode/settings.json` 里的
-  `labuladong-leetcode.filePath.cpp.folder = "leetcode/editor/${endpointType}-r3"`
-  **注意**：VS Code 只读「工作区目录」内的 `.vscode`，所以要用 `cpp-template` 作为工作区打开，
-  配置写在仓库根是无效的。
+- VS Code 推荐打开 `cpp-template/`，插件工作目录也指向它。配置仅保存在本机，换机后检查工作区 `.vscode/settings.json`。
+- 在 `labuladong-leetcode.filePath` 对象下将 `cpp.folder` 设为 `leetcode/editor/${endpointType}-practice`，文件名使用 `${kebab-case-name}.${ext}`。中国站生成到 `cn-practice/`，保证 `../common/` 可用。
 
 ## 4. 编码习惯（沿用作者偏好，不要"纠正"）
 
@@ -63,13 +71,14 @@ Hot 100 第二遍 / 第三遍的题解归档仓库，C++ 为主，由 VS Code �
 
 ## 6. 提交约定
 
+- 按用户指令提交或推送。提交练习时先核对代码、学习路线及暂存差异，只纳入本次相关改动。
 - 分支：**只用 `main`**（单主干）。不 force push，不重写历史
 - commit message：英文短句，如 `solve three problems`、`solve "xxx" and "yyy"`
 - 历史里有 `slove` 拼写错误，**不要为此 rebase**
 
 ## 7. 禁止项
 
-- ❌ 修改 `cpp-template/leetcode/editor/cn/` 里的任何题解
+- ❌ 修改二刷 `cn/` 或三刷 `cn-r3/` 中的归档题解
 - ❌ 提交 `.lcpr_data` / `.vscode` / `*.json` / `build/`
 - ❌ 改 `common/ListNode.cpp`、`common/TreeNode.cpp`
 - ❌ 新建长期分支

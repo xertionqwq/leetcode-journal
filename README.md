@@ -2,6 +2,10 @@
 
 这里保存 Hot 100 二刷、三刷题解和后续算法练习。使用 VS Code 时打开 [cpp-template](cpp-template/)，代码与验证约定见 [AGENTS.md](AGENTS.md)。
 
+## 开始练习
+
+从[算法学习路线](cpp-template/doc/算法学习路线.md)查看当前任务。新题和重练题统一写入 [cn-practice](cpp-template/leetcode/editor/cn-practice/)。[二刷](cpp-template/leetcode/editor/cn/)与[三刷](cpp-template/leetcode/editor/cn-r3/)保留原路径，供复盘时查阅。
+
 ## 算法速查
 
 可复用的解题思路、模板和易错点统一整理到 Obsidian 知识库中的「数据结构与算法 → 算法速查」。本机路径为 `C:\Users\xertion\Desktop\vault\数据结构与算法\算法速查.md`。Grind Through 中的同名文件仅作历史归档。
